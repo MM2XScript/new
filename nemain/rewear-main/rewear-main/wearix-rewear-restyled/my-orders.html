@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - REWEAR</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .orders-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .orders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .orders-header h1 {
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .search-orders {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 10px 16px;
+            border: 1px solid var(--color-gray-300);
+            border-radius: 6px;
+            font-size: 14px;
+            width: 250px;
+        }
+
+        .filter-select {
+            padding: 10px 16px;
+            border: 1px solid var(--color-gray-300);
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .orders-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .order-card {
+            background: white;
+            border: 1px solid var(--color-gray-200);
+            border-radius: 12px;
+            padding: 24px;
+            transition: var(--transition-fast);
+        }
+
+        .order-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .order-info h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .order-id {
+            font-size: 14px;
+            color: var(--color-gray-600);
+            font-family: monospace;
+        }
+
+        .order-date {
+            font-size: 14px;
+            color: var(--color-gray-600);
+        }
+
+        .order-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .status-shipped { background: #cce7ff; color: #004085; }
+        .status-delivered { background: #d1ecf1; color: #0c5460; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+
+        .order-content {
+            display: grid;
+            grid-template-columns: 100px 1fr auto;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .product-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .product-details h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .product-details .details {
+            font-size: 14px;
+            color: var(--color-gray-600);
+            margin-bottom: 8px;
+        }
+
+        .product-details .price {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-black);
+        }
+
+        .order-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-track {
+            padding: 8px 16px;
+            background: var(--color-black);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-track:hover {
+            background: var(--color-gray-800);
+        }
+
+        .btn-reorder {
+            padding: 8px 16px;
+            background: transparent;
+            color: var(--color-gray-700);
+            border: 1px solid var(--color-gray-300);
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-reorder:hover {
+            border-color: var(--color-gray-400);
+            background: var(--color-gray-50);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--color-gray-600);
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: var(--color-gray-700);
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+
+        .btn-shop {
+            padding: 12px 24px;
+            background: var(--color-black);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-shop:hover {
+            background: var(--color-gray-800);
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-gray-200);
+            border-top: 3px solid var(--color-black);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .orders-header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: stretch;
+            }
+
+            .search-orders {
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .order-content {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                text-align: center;
+            }
+
+            .order-actions {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html">REWEAR</a>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="shop.html" class="nav-link">Shop</a>
+                <a href="my-orders.html" class="nav-link active">My Orders</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="orders-container">
+            <!-- Header -->
+            <div class="orders-header">
+                <h1>My Orders</h1>
+                <div class="search-orders">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search orders...">
+                    <select class="filter-select" id="statusFilter">
+                        <option value="">All Orders</option>
+                        <option value="pending_payment">Pending Payment</option>
+                        <option value="payment_confirmed">Payment Confirmed</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state">
+                <div class="loading-spinner"></div>
+                <p>Loading your orders...</p>
+            </div>
+
+            <!-- Orders Grid -->
+            <div id="ordersGrid" class="orders-grid" style="display: none;">
+                <!-- Orders will be loaded here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <h3>No Orders Yet</h3>
+                <p>You haven't placed any orders yet. Start shopping to see your orders here.</p>
+                <button class="btn-shop" onclick="window.location.href='shop.html'">Start Shopping</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="supabase.js"></script>
+    <script src="js/core.js"></script>
+    
+    <script>
+        let allOrders = [];
+        let filteredOrders = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Set up event listeners
+            document.getElementById('searchInput').addEventListener('input', filterOrders);
+            document.getElementById('statusFilter').addEventListener('change', filterOrders);
+            
+            // Load orders
+            await loadOrders();
+        });
+
+        async function loadOrders() {
+            try {
+                showLoadingState();
+                
+                // Get buyer email from localStorage or prompt
+                let buyerEmail = localStorage.getItem('buyer_email');
+                if (!buyerEmail) {
+                    buyerEmail = prompt('Please enter your email to view your orders:');
+                    if (!buyerEmail) {
+                        showEmptyState();
+                        return;
+                    }
+                    localStorage.setItem('buyer_email', buyerEmail);
+                }
+
+                // Fetch orders from database
+                const { data: orders, error } = await db
+                    .from('orders')
+                    .select(`
+                        *,
+                        products (
+                            name,
+                            image_url,
+                            condition
+                        )
+                    `)
+                    .eq('buyer_email', buyerEmail)
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    throw new Error(error.message);
+                }
+
+                allOrders = orders || [];
+                filteredOrders = [...allOrders];
+                
+                if (allOrders.length === 0) {
+                    showEmptyState();
+                } else {
+                    displayOrders(filteredOrders);
+                }
+
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                showError('Failed to Load Orders', 'Could not load your orders. Please try again.');
+                showEmptyState();
+            }
+        }
+
+        function displayOrders(orders) {
+            const ordersGrid = document.getElementById('ordersGrid');
+            
+            if (orders.length === 0) {
+                ordersGrid.innerHTML = '<div class="empty-state"><p>No orders match your search criteria.</p></div>';
+                showOrdersGrid();
+                return;
+            }
+
+            ordersGrid.innerHTML = orders.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <h3>Order #${order.id.substring(0, 8)}...</h3>
+                            <div class="order-id">ID: ${order.id}</div>
+                            <div class="order-date">Placed on ${formatDate(order.created_at)}</div>
+                        </div>
+                        <div class="order-status ${getStatusClass(order.status)}">${formatStatus(order.status)}</div>
+                    </div>
+                    
+                    <div class="order-content">
+                        <img src="${order.products?.image_url || 'https://via.placeholder.com/100'}" 
+                             alt="${order.products?.name || 'Product'}" 
+                             class="product-image">
+                        
+                        <div class="product-details">
+                            <h4>${order.products?.name || 'Unknown Product'}</h4>
+                            <div class="details">
+                                Size: ${order.size_selected} • Quantity: ${order.quantity}
+                                ${order.products?.condition ? ` • Condition: ${order.products.condition}` : ''}
+                            </div>
+                            <div class="price">${formatPHP(order.total_price)}</div>
+                        </div>
+                        
+                        <div class="order-actions">
+                            <button class="btn-track" onclick="trackOrder('${order.id}')">Track Order</button>
+                            ${order.status === 'delivered' ? `<button class="btn-reorder" onclick="reorderProduct('${order.product_id}')">Reorder</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            showOrdersGrid();
+        }
+
+        function filterOrders() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            filteredOrders = allOrders.filter(order => {
+                const matchesSearch = !searchTerm || 
+                    order.id.toLowerCase().includes(searchTerm) ||
+                    (order.products?.name || '').toLowerCase().includes(searchTerm) ||
+                    order.buyer_name.toLowerCase().includes(searchTerm);
+                
+                const matchesStatus = !statusFilter || order.status === statusFilter;
+                
+                return matchesSearch && matchesStatus;
+            });
+            
+            displayOrders(filteredOrders);
+        }
+
+        function getStatusClass(status) {
+            const statusMap = {
+                'pending_payment': 'status-pending',
+                'payment_submitted': 'status-pending',
+                'payment_confirmed': 'status-confirmed',
+                'awaiting_seller_confirmation': 'status-pending',
+                'confirmed': 'status-confirmed',
+                'ready_for_shipment': 'status-confirmed',
+                'shipped': 'status-shipped',
+                'out_for_delivery': 'status-shipped',
+                'delivered': 'status-delivered',
+                'cancelled': 'status-cancelled',
+                'rejected': 'status-cancelled'
+            };
+            return statusMap[status] || 'status-pending';
+        }
+
+        function formatStatus(status) {
+            return status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        function trackOrder(orderId) {
+            window.location.href = `order-tracking.html?order_id=${orderId}`;
+        }
+
+        function reorderProduct(productId) {
+            window.location.href = `product.html?id=${productId}`;
+        }
+
+        function showLoadingState() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('ordersGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+        }
+
+        function showOrdersGrid() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('ordersGrid').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+        }
+
+        function showEmptyState() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('ordersGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

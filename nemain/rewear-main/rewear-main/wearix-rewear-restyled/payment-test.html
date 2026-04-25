@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Transaction Testing - REWEAR</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .test-section {
+            background: white;
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .test-section h3 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+
+        .test-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .test-button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .btn-test { background: #17a2b8; color: white; }
+        .btn-test:hover { background: #138496; }
+
+        .btn-create { background: #28a745; color: white; }
+        .btn-create:hover { background: #218838; }
+
+        .btn-simulate { background: #ffc107; color: #212529; }
+        .btn-simulate:hover { background: #e0a800; }
+
+        .btn-verify { background: #6f42c1; color: white; }
+        .btn-verify:hover { background: #5a32a3; }
+
+        .test-results {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .test-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status-success { background: #d4edda; color: #155724; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        .status-warning { background: #fff3cd; color: #856404; }
+        .status-info { background: #d1ecf1; color: #0c5460; }
+
+        .timer-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 10px;
+            background: #e3f2fd;
+            border-radius: 5px;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .order-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .order-item {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+            background: #f9f9f9;
+        }
+
+        .order-item h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .test-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .test-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a href="index.html">REWEAR - Payment Testing</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="test-container">
+            <h1>Payment Transaction Testing Dashboard</h1>
+            <p>Use this dashboard to test the complete payment workflow including order creation, payment processing, and status updates.</p>
+
+            <!-- Test Order Creation -->
+            <div class="test-section">
+                <h3>1. Create Test Order</h3>
+                <p>Create a test order to begin the payment workflow testing.</p>
+                
+                <div class="test-form">
+                    <div class="form-group">
+                        <label for="test-product-id">Product ID:</label>
+                        <input type="text" id="test-product-id" placeholder="Enter product ID or use default">
+                    </div>
+                    <div class="form-group">
+                        <label for="test-buyer-name">Buyer Name:</label>
+                        <input type="text" id="test-buyer-name" value="Test Buyer" placeholder="Buyer name">
+                    </div>
+                    <div class="form-group">
+                        <label for="test-buyer-email">Buyer Email:</label>
+                        <input type="email" id="test-buyer-email" value="testbuyer@example.com" placeholder="Buyer email">
+                    </div>
+                    <div class="form-group">
+                        <label for="test-size">Size:</label>
+                        <select id="test-size">
+                            <option value="S">Small</option>
+                            <option value="M" selected>Medium</option>
+                            <option value="L">Large</option>
+                            <option value="XL">Extra Large</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="test-quantity">Quantity:</label>
+                        <input type="number" id="test-quantity" value="1" min="1" max="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="test-timer-minutes">Payment Timer (minutes):</label>
+                        <select id="test-timer-minutes">
+                            <option value="1">1 minute (for testing)</option>
+                            <option value="5">5 minutes</option>
+                            <option value="15" selected>15 minutes (default)</option>
+                            <option value="30">30 minutes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="test-controls">
+                    <button class="test-button btn-create" onclick="createTestOrder()">Create Test Order</button>
+                    <button class="test-button btn-test" onclick="createMockProduct()">Create Mock Product First</button>
+                </div>
+
+                <div id="order-creation-results" class="test-results" style="display: none;"></div>
+            </div>
+
+            <!-- Payment Testing -->
+            <div class="test-section">
+                <h3>2. Payment Processing Test</h3>
+                <p>Test the GCash payment interface and proof submission workflow.</p>
+
+                <div class="test-form">
+                    <div class="form-group">
+                        <label for="payment-order-id">Order ID:</label>
+                        <input type="text" id="payment-order-id" placeholder="Enter order ID from step 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-method">Payment Method:</label>
+                        <select id="payment-method">
+                            <option value="gcash" selected>GCash</option>
+                            <option value="bank_transfer">Bank Transfer</option>
+                            <option value="cash">Cash on Delivery</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="test-controls">
+                    <button class="test-button btn-test" onclick="openPaymentInterface()">Open Payment Interface</button>
+                    <button class="test-button btn-simulate" onclick="simulatePaymentProof()">Simulate Payment Proof Upload</button>
+                    <button class="test-button btn-test" onclick="checkPaymentTimer()">Check Payment Timer</button>
+                </div>
+
+                <div id="payment-timer-display" class="timer-display" style="display: none;">
+                    Payment Timer: <span id="timer-countdown">--:--</span>
+                </div>
+
+                <div id="payment-results" class="test-results" style="display: none;"></div>
+            </div>
+
+            <!-- Admin Verification Testing -->
+            <div class="test-section">
+                <h3>3. Admin Payment Verification</h3>
+                <p>Test the admin payment verification workflow.</p>
+
+                <div class="test-form">
+                    <div class="form-group">
+                        <label for="verify-order-id">Order ID:</label>
+                        <input type="text" id="verify-order-id" placeholder="Enter order ID to verify">
+                    </div>
+                    <div class="form-group">
+                        <label for="verification-action">Action:</label>
+                        <select id="verification-action">
+                            <option value="approve" selected>Approve Payment</option>
+                            <option value="reject">Reject Payment</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="verification-notes">Notes:</label>
+                        <input type="text" id="verification-notes" placeholder="Verification notes (optional)">
+                    </div>
+                </div>
+
+                <div class="test-controls">
+                    <button class="test-button btn-verify" onclick="verifyPayment()">Process Verification</button>
+                    <button class="test-button btn-test" onclick="getPendingPayments()">Get Pending Payments</button>
+                </div>
+
+                <div id="verification-results" class="test-results" style="display: none;"></div>
+            </div>
+
+            <!-- Order Status Testing -->
+            <div class="test-section">
+                <h3>4. Order Status & Tracking</h3>
+                <p>Test order status updates and tracking functionality.</p>
+
+                <div class="test-form">
+                    <div class="form-group">
+                        <label for="status-order-id">Order ID:</label>
+                        <input type="text" id="status-order-id" placeholder="Enter order ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-status">New Status:</label>
+                        <select id="new-status">
+                            <option value="confirmed">Confirmed</option>
+                            <option value="ready_for_shipment">Ready for Shipment</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="out_for_delivery">Out for Delivery</option>
+                            <option value="delivered">Delivered</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tracking-number">Tracking Number:</label>
+                        <input type="text" id="tracking-number" placeholder="Enter tracking number (for shipped status)">
+                    </div>
+                </div>
+
+                <div class="test-controls">
+                    <button class="test-button btn-test" onclick="updateOrderStatus()">Update Order Status</button>
+                    <button class="test-button btn-test" onclick="getOrderDetails()">Get Order Details</button>
+                    <button class="test-button btn-test" onclick="openTrackingPage()">Open Tracking Page</button>
+                </div>
+
+                <div id="status-results" class="test-results" style="display: none;"></div>
+            </div>
+
+            <!-- Test Orders List -->
+            <div class="test-section">
+                <h3>5. Test Orders Overview</h3>
+                <p>View all test orders and their current status.</p>
+
+                <div class="test-controls">
+                    <button class="test-button btn-test" onclick="refreshOrdersList()">Refresh Orders List</button>
+                    <button class="test-button btn-simulate" onclick="simulateCompleteWorkflow()">Simulate Complete Workflow</button>
+                    <button class="test-button btn-test" onclick="clearTestData()">Clear Test Data</button>
+                </div>
+
+                <div id="orders-list" class="order-list"></div>
+            </div>
+
+            <!-- Testing Instructions -->
+            <div class="test-section">
+                <h3>Testing Instructions</h3>
+                <div style="line-height: 1.6;">
+                    <h4>Complete Payment Workflow Test:</h4>
+                    <ol>
+                        <li><strong>Create Mock Product:</strong> Click "Create Mock Product First" to set up test data</li>
+                        <li><strong>Create Test Order:</strong> Fill in the form and click "Create Test Order"</li>
+                        <li><strong>Test Payment Interface:</strong> Use the order ID to open the payment interface</li>
+                        <li><strong>Simulate Payment:</strong> Upload a test image as payment proof</li>
+                        <li><strong>Admin Verification:</strong> Approve or reject the payment as admin</li>
+                        <li><strong>Update Status:</strong> Progress the order through different statuses</li>
+                        <li><strong>Track Order:</strong> View the order tracking page</li>
+                    </ol>
+
+                    <h4>Timer Testing:</h4>
+                    <ul>
+                        <li>Set payment timer to 1 minute for quick testing</li>
+                        <li>Create order and wait for timer to expire</li>
+                        <li>Verify automatic order cancellation</li>
+                    </ul>
+
+                    <h4>Error Testing:</h4>
+                    <ul>
+                        <li>Try creating orders with invalid product IDs</li>
+                        <li>Test payment proof upload with invalid file types</li>
+                        <li>Test status transitions with invalid sequences</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="supabase.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/orderManagementAPI.js"></script>
+    <script src="js/payment-test-utils.js"></script>
+</body>
+</html>

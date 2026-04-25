@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCash Payment - REWEAR</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* GCash Payment Specific Styles */
+        .gcash-payment-interface {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .payment-timer {
+            margin-top: 15px;
+            font-size: 1.2em;
+        }
+
+        .timer-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 5px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            margin-left: 10px;
+        }
+
+        .timer-warning {
+            background: #ff9800 !important;
+            animation: pulse 1s infinite;
+        }
+
+        .timer-critical {
+            background: #f44336 !important;
+            animation: pulse 0.5s infinite;
+        }
+
+        .timer-expired {
+            background: #666 !important;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .order-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .order-details p {
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+
+        .gcash-instructions {
+            margin-bottom: 30px;
+        }
+
+        .instruction-steps {
+            margin-top: 20px;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .step-number {
+            background: #007bff;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content p {
+            margin: 5px 0;
+        }
+
+        .payment-details-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #007bff;
+        }
+
+        .gcash-number, .gcash-name, .payment-amount {
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .proof-upload-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .upload-container {
+            margin: 20px 0;
+        }
+
+        .upload-area {
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            border-color: #0056b3;
+            background: #e3f2fd;
+        }
+
+        .upload-area.drag-over {
+            border-color: #28a745;
+            background: #e8f5e8;
+        }
+
+        .upload-area.disabled {
+            border-color: #ccc;
+            background: #f5f5f5;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .file-preview {
+            text-align: center;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+
+        .file-preview img {
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .gcash-reference-section {
+            margin: 20px 0;
+        }
+
+        .gcash-reference-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .gcash-reference-section input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .payment-notes {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .payment-notes h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+
+        .payment-notes ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .payment-notes li {
+            margin: 8px 0;
+            color: #856404;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #0056b3;
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        @media (max-width: 768px) {
+            .gcash-payment-interface {
+                padding: 10px;
+            }
+            
+            .step {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .step-number {
+                margin: 0 auto 15px auto;
+            }
+            
+            .payment-details-box {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a href="index.html">REWEAR</a>
+            </div>
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="shop.html" class="nav-link">Shop</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="blog.html" class="nav-link">Blog</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </div>
+            <div class="nav-toggle" id="mobileMenuToggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">Home</a> > 
+                <a href="shop.html">Shop</a> > 
+                <span>Payment</span>
+            </div>
+
+            <!-- GCash Payment Interface Container -->
+            <div id="gcash-payment-container">
+                <!-- Payment interface will be dynamically generated here -->
+                <div class="loading-placeholder">
+                    <h2>Loading Payment Interface...</h2>
+                    <p>Please wait while we prepare your payment details.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>REWEAR</h3>
+                    <p>Sustainable fashion for a better tomorrow. Quality pre-loved clothing that tells a story.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="shop.html">Shop</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="blog.html">Blog</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="#help">Help Center</a></li>
+                        <li><a href="#returns">Returns</a></li>
+                        <li><a href="#shipping">Shipping Info</a></li>
+                        <li><a href="#size-guide">Size Guide</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Connect</h4>
+                    <div class="social-links">
+                        <a href="#facebook" aria-label="Facebook">📘</a>
+                        <a href="#instagram" aria-label="Instagram">📷</a>
+                        <a href="#twitter" aria-label="Twitter">🐦</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 REWEAR. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="supabase.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/orderManagementAPI.js"></script>
+    <script src="js/gcashPaymentInterface.js"></script>
+    
+    <script>
+        // Initialize GCash Payment Interface
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Get order ID from URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const orderId = urlParams.get('order_id');
+
+                if (!orderId) {
+                    showError('Missing Order ID', 'No order ID provided. Please return to your order and try again.');
+                    return;
+                }
+
+                // Initialize APIs
+                const orderAPI = new OrderManagementAPI(db);
+                const gcashInterface = new GCashPaymentInterface(orderAPI);
+
+                // Initialize payment interface
+                const result = await gcashInterface.initializePayment(orderId);
+
+                if (!result.success) {
+                    showError('Payment Error', result.error || 'Failed to initialize payment interface.');
+                }
+
+                // Cleanup on page unload
+                window.addEventListener('beforeunload', () => {
+                    gcashInterface.cleanup();
+                });
+
+            } catch (error) {
+                console.error('Error initializing GCash payment interface:', error);
+                showError('Initialization Error', 'Failed to load payment interface. Please refresh the page and try again.');
+            }
+        });
+
+        // Handle back button
+        window.addEventListener('popstate', (event) => {
+            if (confirm('Are you sure you want to leave? Your payment timer will continue running.')) {
+                // Allow navigation
+                return true;
+            } else {
+                // Prevent navigation
+                history.pushState(null, null, window.location.href);
+                return false;
+            }
+        });
+
+        // Prevent accidental page refresh
+        window.addEventListener('beforeunload', (event) => {
+            const timerDisplay = document.getElementById('timer-display');
+            if (timerDisplay && !timerDisplay.classList.contains('timer-expired')) {
+                event.preventDefault();
+                event.returnValue = 'Your payment timer is still running. Are you sure you want to leave?';
+                return event.returnValue;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Setup - REWEAR</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .setup-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .setup-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .setup-step {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--color-gray-200);
+            margin-bottom: 20px;
+        }
+
+        .step-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--color-black);
+        }
+
+        .step-description {
+            color: var(--color-gray-600);
+            margin-bottom: 20px;
+        }
+
+        .btn-setup {
+            padding: 12px 24px;
+            background: var(--color-black);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-setup:hover:not(:disabled) {
+            background: var(--color-gray-800);
+        }
+
+        .btn-setup:disabled {
+            background: var(--color-gray-400);
+            cursor: not-allowed;
+        }
+
+        .setup-result {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .result-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .result-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html">REWEAR</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="setup-container">
+            <div class="setup-header">
+                <h1>Database Setup</h1>
+                <p>Set up the required database tables and columns for the order management system</p>
+            </div>
+
+            <!-- Step 1: Check Database Connection -->
+            <div class="setup-step">
+                <div class="step-title">1. Check Database Connection</div>
+                <div class="step-description">
+                    Verify that we can connect to your Supabase database.
+                </div>
+                <button class="btn-setup" onclick="checkConnection()">Check Connection</button>
+                <div id="connection-result" class="setup-result" style="display: none;"></div>
+            </div>
+
+            <!-- Step 2: Create Orders Table Extensions -->
+            <div class="setup-step">
+                <div class="step-title">2. Update Orders Table</div>
+                <div class="step-description">
+                    Add the required columns to the orders table for payment and tracking.
+                </div>
+                <button class="btn-setup" onclick="updateOrdersTable()" id="updateOrdersBtn" disabled>Update Orders Table</button>
+                <div id="orders-result" class="setup-result" style="display: none;"></div>
+            </div>
+
+            <!-- Step 3: Create New Tables -->
+            <div class="setup-step">
+                <div class="step-title">3. Create Supporting Tables</div>
+                <div class="step-description">
+                    Create the order_payments, order_tracking, and order_notifications tables.
+                </div>
+                <button class="btn-setup" onclick="createSupportingTables()" id="createTablesBtn" disabled>Create Tables</button>
+                <div id="tables-result" class="setup-result" style="display: none;"></div>
+            </div>
+
+            <!-- Step 4: Test Order Creation -->
+            <div class="setup-step">
+                <div class="step-title">4. Test Order Creation</div>
+                <div class="step-description">
+                    Test creating an order to ensure everything is working correctly.
+                </div>
+                <button class="btn-setup" onclick="testOrderCreation()" id="testOrderBtn" disabled>Test Order Creation</button>
+                <div id="test-result" class="setup-result" style="display: none;"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="supabase.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/orderManagementAPI.js"></script>
+    
+    <script>
+        let connectionOk = false;
+
+        async function checkConnection() {
+            const resultDiv = document.getElementById('connection-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Checking connection...';
+            resultDiv.className = 'setup-result result-info';
+
+            try {
+                // Test basic connection
+                const { data, error } = await db.from('products').select('count').limit(1);
+                
+                if (error) {
+                    throw new Error(error.message);
+                }
+
+                resultDiv.textContent = '✓ Database connection successful!';
+                resultDiv.className = 'setup-result result-success';
+                connectionOk = true;
+                
+                // Enable next step
+                document.getElementById('updateOrdersBtn').disabled = false;
+
+            } catch (error) {
+                resultDiv.textContent = `✗ Connection failed: ${error.message}`;
+                resultDiv.className = 'setup-result result-error';
+                connectionOk = false;
+            }
+        }
+
+        async function updateOrdersTable() {
+            if (!connectionOk) {
+                alert('Please check database connection first');
+                return;
+            }
+
+            const resultDiv = document.getElementById('orders-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Updating orders table...';
+            resultDiv.className = 'setup-result result-info';
+
+            try {
+                // Add columns to orders table
+                const alterQueries = [
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method text',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status text DEFAULT \'pending\'',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_timer_expires timestamptz',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS proof_of_payment_url text',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_address jsonb',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_number text',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS courier_info jsonb',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_status text DEFAULT \'pending\'',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS status_history jsonb DEFAULT \'[]\'',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivered_at timestamptz',
+                    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now()'
+                ];
+
+                for (const query of alterQueries) {
+                    const { error } = await db.rpc('exec_sql', { sql: query });
+                    if (error && !error.message.includes('already exists')) {
+                        throw new Error(`Failed to execute: ${query}. Error: ${error.message}`);
+                    }
+                }
+
+                resultDiv.textContent = '✓ Orders table updated successfully!';
+                resultDiv.className = 'setup-result result-success';
+                
+                // Enable next step
+                document.getElementById('createTablesBtn').disabled = false;
+
+            } catch (error) {
+                resultDiv.textContent = `✗ Failed to update orders table: ${error.message}`;
+                resultDiv.className = 'setup-result result-error';
+            }
+        }
+
+        async function createSupportingTables() {
+            const resultDiv = document.getElementById('tables-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Creating supporting tables...';
+            resultDiv.className = 'setup-result result-info';
+
+            try {
+                // Create order_payments table
+                const { error: paymentsError } = await db.rpc('exec_sql', {
+                    sql: `
+                        CREATE TABLE IF NOT EXISTS order_payments (
+                            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+                            order_id uuid NOT NULL,
+                            payment_method text NOT NULL,
+                            amount numeric(10,2) NOT NULL,
+                            gcash_reference_number text,
+                            proof_of_payment_url text,
+                            payment_status text DEFAULT 'pending',
+                            admin_verified_by uuid,
+                            admin_verified_at timestamptz,
+                            verification_notes text,
+                            created_at timestamptz DEFAULT now(),
+                            updated_at timestamptz DEFAULT now()
+                        )
+                    `
+                });
+
+                if (paymentsError) {
+                    throw new Error(`Failed to create order_payments: ${paymentsError.message}`);
+                }
+
+                // Create order_tracking table
+                const { error: trackingError } = await db.rpc('exec_sql', {
+                    sql: `
+                        CREATE TABLE IF NOT EXISTS order_tracking (
+                            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+                            order_id uuid NOT NULL,
+                            status text NOT NULL,
+                            message text,
+                            location text,
+                            tracking_number text,
+                            courier_name text,
+                            courier_contact text,
+                            estimated_delivery timestamptz,
+                            created_at timestamptz DEFAULT now(),
+                            created_by uuid
+                        )
+                    `
+                });
+
+                if (trackingError) {
+                    throw new Error(`Failed to create order_tracking: ${trackingError.message}`);
+                }
+
+                // Create order_notifications table
+                const { error: notificationsError } = await db.rpc('exec_sql', {
+                    sql: `
+                        CREATE TABLE IF NOT EXISTS order_notifications (
+                            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+                            order_id uuid NOT NULL,
+                            recipient_type text NOT NULL,
+                            recipient_id text NOT NULL,
+                            notification_type text NOT NULL,
+                            title text NOT NULL,
+                            message text NOT NULL,
+                            read_status boolean DEFAULT false,
+                            delivery_method text DEFAULT 'in_app',
+                            sent_at timestamptz,
+                            created_at timestamptz DEFAULT now()
+                        )
+                    `
+                });
+
+                if (notificationsError) {
+                    throw new Error(`Failed to create order_notifications: ${notificationsError.message}`);
+                }
+
+                resultDiv.textContent = '✓ Supporting tables created successfully!';
+                resultDiv.className = 'setup-result result-success';
+                
+                // Enable next step
+                document.getElementById('testOrderBtn').disabled = false;
+
+            } catch (error) {
+                resultDiv.textContent = `✗ Failed to create tables: ${error.message}`;
+                resultDiv.className = 'setup-result result-error';
+            }
+        }
+
+        async function testOrderCreation() {
+            const resultDiv = document.getElementById('test-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Testing order creation...';
+            resultDiv.className = 'setup-result result-info';
+
+            try {
+                // Create a test product first
+                const { data: existingProduct } = await db
+                    .from('products')
+                    .select('*')
+                    .eq('name', 'Test Product - Setup')
+                    .single();
+
+                let testProduct = existingProduct;
+                
+                if (!testProduct) {
+                    const { data: newProduct, error: productError } = await db
+                        .from('products')
+                        .insert({
+                            name: 'Test Product - Setup',
+                            description: 'Test product for database setup',
+                            price: 99.99,
+                            sizes: ['S', 'M', 'L'],
+                            in_stock: true,
+                            status: 'approved',
+                            seller_id: 'setup-test',
+                            category: 'Test',
+                            condition: 'Good',
+                            brand: 'Test Brand',
+                            image_url: 'https://via.placeholder.com/300x400',
+                            created_at: new Date().toISOString()
+                        })
+                        .select()
+                        .single();
+
+                    if (productError) {
+                        throw new Error(`Failed to create test product: ${productError.message}`);
+                    }
+                    
+                    testProduct = newProduct;
+                }
+
+                // Test order creation
+                const orderAPI = new OrderManagementAPI(db);
+                const orderData = {
+                    product_id: testProduct.id,
+                    buyer_name: 'Test Buyer',
+                    buyer_email: 'test@example.com',
+                    buyer_phone: '+1234567890',
+                    size_selected: 'M',
+                    quantity: 1
+                };
+
+                const result = await orderAPI.createOrder(orderData);
+
+                if (result.success) {
+                    resultDiv.textContent = `✓ Order creation test successful! Order ID: ${result.data.id}`;
+                    resultDiv.className = 'setup-result result-success';
+                    
+                    // Clean up test order
+                    await db.from('orders').delete().eq('id', result.data.id);
+                } else {
+                    throw new Error(result.error);
+                }
+
+            } catch (error) {
+                resultDiv.textContent = `✗ Order creation test failed: ${error.message}`;
+                resultDiv.className = 'setup-result result-error';
+            }
+        }
+    </script>
+</body>
+</html>
